@@ -1,0 +1,14 @@
+# Run the same two gates on every commit that CI runs — fail fast, locally.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff (lint)
+        entry: uv run ruff check src
+        language: system
+        pass_filenames: false
+      - id: mypy
+        name: mypy --strict
+        entry: uv run mypy --strict src
+        language: system
+        pass_filenames: false

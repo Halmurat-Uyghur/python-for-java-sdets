@@ -1,0 +1,81 @@
+<!doctype html>
+<!--
+  The system under test for Module 3 — a tiny self-contained Store UI.
+  No build step, no framework, no network. A local HTTP-server fixture serves this
+  file and headless Chromium drives it, so the suite is hermetic and deterministic.
+  It's the Module 1/2 cart + pricing domain, now as a web page.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store</title>
+  </head>
+  <body>
+    <h1>Store</h1>
+
+    <ul>
+      <li>
+        The Pragmatic Programmer — $35.00
+        <button data-testid="add-BOOK" aria-label="Add The Pragmatic Programmer to cart">Add</button>
+      </li>
+      <li>
+        Gel Pen — $2.50
+        <button data-testid="add-PEN" aria-label="Add Gel Pen to cart">Add</button>
+      </li>
+    </ul>
+
+    <p>Cart: <span data-testid="cart-count">0</span> items</p>
+
+    <label>Promo code <input data-testid="promo" aria-label="Promo code" /></label>
+    <button data-testid="checkout">Checkout</button>
+
+    <p data-testid="total" hidden></p>
+    <p data-testid="promo-error" role="alert" hidden></p>
+
+    <script>
+      const CATALOG = { BOOK: 3500, PEN: 250 };
+      const PROMOS = { WELCOME10: 0.1, VIP25: 0.25 };
+      const TAX = 0.13;
+      const cart = {};
+
+      const countEl = document.querySelector('[data-testid="cart-count"]');
+      const totalEl = document.querySelector('[data-testid="total"]');
+      const errorEl = document.querySelector('[data-testid="promo-error"]');
+
+      function unitCount() {
+        return Object.values(cart).reduce((a, b) => a + b, 0);
+      }
+
+      for (const sku of Object.keys(CATALOG)) {
+        document.querySelector(`[data-testid="add-${sku}"]`).addEventListener("click", () => {
+          cart[sku] = (cart[sku] || 0) + 1;
+          countEl.textContent = String(unitCount());
+        });
+      }
+
+      document.querySelector('[data-testid="checkout"]').addEventListener("click", () => {
+        const promo = document.querySelector('[data-testid="promo"]').value.trim();
+        if (promo && PROMOS[promo] == null) {
+          errorEl.textContent = `Unknown promo ${promo}`;
+          errorEl.hidden = false;
+          totalEl.hidden = true;
+          return;
+        }
+        errorEl.hidden = true;
+
+        let subtotal = 0;
+        for (const [sku, qty] of Object.entries(cart)) {
+          let line = CATALOG[sku] * qty;
+          if (qty >= 10) line = Math.round(line * 0.9); // bulk discount
+          subtotal += line;
+        }
+        const discount = promo ? Math.round(subtotal * PROMOS[promo]) : 0;
+        const taxedBase = subtotal - discount;
+        const totalCents = taxedBase + Math.round(taxedBase * TAX);
+
+        totalEl.textContent = `$${(totalCents / 100).toFixed(2)}`;
+        totalEl.hidden = false;
+      });
+    </script>
+  </body>
+</html>

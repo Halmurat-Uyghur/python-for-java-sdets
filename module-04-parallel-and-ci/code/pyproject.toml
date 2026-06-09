@@ -1,0 +1,26 @@
+[project]
+name = "store-parallel-ci"
+version = "0.1.0"
+description = "Reference suite for Module 4 — Parallel & CI the Python Way"
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-xdist>=3.8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+# The breakage demos intentionally surprise/fail under -n, and the slow tests just sleep,
+# so deselect both by default — `uv run pytest` is a fast green. Opt in with -m demo / -m slow.
+addopts = "-ra -m 'not demo and not slow'"
+testpaths = ["tests"]
+pythonpath = ["src"]
+python_files = ["test_*.py", "demo_*.py"]
+markers = [
+    "demo: opt-in demonstrations of parallel gotchas — run explicitly with -m demo",
+    "slow: a deliberate sleep to make the -n speedup visible — run with -m slow",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP"]

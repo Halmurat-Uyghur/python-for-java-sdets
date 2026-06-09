@@ -1,0 +1,26 @@
+[project]
+name = "store-language-onramp"
+version = "0.1.0"
+description = "Reference domain for Module 0 — Python the Language, for Java SDETs"
+requires-python = ">=3.13"
+
+# `store` is installed as a package so `from store import ...` works when you run
+# a plain script (`uv run python examples/03_loops.py`) from anywhere in the repo.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/store"]
+
+# Module 0 is pure language — no runtime deps. pytest enters in Module 1; here you
+# run plain scripts with `uv run python`. Only ruff (lint) is a dev tool.
+[dependency-groups]
+dev = ["ruff>=0.6"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Teach idiomatic Python; surface the gotchas the lessons call out.
+select = ["E", "F", "B", "UP"]   # pyflakes/pycodestyle, bugbear (mutable defaults!), pyupgrade

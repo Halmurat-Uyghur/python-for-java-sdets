@@ -1,0 +1,26 @@
+[project]
+name = "store-under-test"
+version = "0.1.0"
+description = "Reference system-under-test for Module 1 — pytest Is TestNG, Translated"
+requires-python = ">=3.13"
+
+# Module 1 needs nothing but pytest. (No httpx/Playwright yet — those are Modules 2–3.)
+[dependency-groups]
+dev = [
+    "pytest>=9",
+    "pytest-xdist>=3.8",   # used in Lesson 02's parallel exercise (-n 2); Module 4 covers it properly
+]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+# Teaching shortcut: put src/ on the path so `import store` works without an install step.
+# (The full course covers `uv init --package` + an installed package; this keeps Module 1 friction-free.)
+pythonpath = ["src"]
+markers = [
+    "smoke: fast critical-path checks (your TestNG @Test(groups=\"smoke\"))",
+    "regression: the full suite",
+]
+
+[tool.ruff]
+line-length = 100

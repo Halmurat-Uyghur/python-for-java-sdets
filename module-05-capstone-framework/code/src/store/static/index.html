@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Store</title>
+  </head>
+  <body>
+    <h1>Store</h1>
+    <ul id="products"></ul>
+    <button data-testid="checkout">Checkout</button>
+    <p>Total: <span data-testid="total" id="total">$0.00</span></p>
+    <p>Cart items: <span data-testid="cart-count">0</span></p>
+
+    <script>
+      const cart = [];
+      const fmt = (cents) => "$" + (cents / 100).toFixed(2);
+
+      function renderCartCount() {
+        document.querySelector('[data-testid="cart-count"]').textContent = cart.length;
+      }
+
+      async function loadProducts() {
+        const products = await (await fetch("/api/products")).json();
+        const ul = document.getElementById("products");
+        for (const p of products) {
+          const li = document.createElement("li");
+          li.textContent = `${p.name} — ${fmt(p.price_cents)} `;
+          const btn = document.createElement("button");
+          btn.textContent = "Add";
+          btn.setAttribute("data-testid", `add-${p.sku}`);
+          btn.onclick = () => {
+            cart.push({ sku: p.sku, qty: 1 });
+            renderCartCount();
+          };
+          li.appendChild(btn);
+          ul.appendChild(li);
+        }
+      }
+
+      document.querySelector('[data-testid="checkout"]').onclick = async () => {
+        const res = await fetch("/api/checkout", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ items: cart }),
+        });
+        const data = await res.json();
+        document.getElementById("total").textContent = fmt(data.total_cents);
+      };
+
+      loadProducts();
+    </script>
+  </body>
+</html>

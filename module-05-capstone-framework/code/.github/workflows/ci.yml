@@ -1,0 +1,22 @@
+name: tests
+on: [push, pull_request]
+
+jobs:
+  # ONE job runs both layers — API (httpx) and UI (Playwright) — against one app.
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.14"
+          enable-cache: true
+      - run: uv sync
+      # The browser isn't preinstalled on the runner; --with-deps adds the OS libs Chromium needs.
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest -n auto --junitxml=results.xml   # API + UI, in parallel
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit
+          path: results.xml

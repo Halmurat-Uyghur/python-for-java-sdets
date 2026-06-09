@@ -1,0 +1,25 @@
+[project]
+name = "store-capstone"
+version = "0.1.0"
+description = "Capstone reference framework for Module 5 — API + UI + parallel + CI in one repo"
+requires-python = ">=3.13"
+dependencies = ["fastapi>=0.115", "uvicorn>=0.30", "httpx>=0.28", "pydantic>=2"]
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-xdist>=3.8", "pytest-playwright>=0.8", "ruff>=0.6"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+# src/ for `from store...`, tests/ for `from pages...` (page objects live in tests/pages/)
+pythonpath = ["src", "tests"]
+markers = [
+    "api: API-layer tests (httpx + pydantic)",
+    "ui: UI-layer tests (Playwright)",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP"]

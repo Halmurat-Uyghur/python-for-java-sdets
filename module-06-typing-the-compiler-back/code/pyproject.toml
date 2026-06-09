@@ -1,0 +1,29 @@
+[project]
+name = "store-typed"
+version = "0.1.0"
+description = "Bonus module reference — recovering javac's net with mypy + pydantic + ruff"
+requires-python = ">=3.13"
+dependencies = ["pydantic>=2"]
+
+# `store` is installed as a package so `from store import ...` resolves for both
+# `uv run python examples/...` and mypy, with no PYTHONPATH juggling.
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/store"]
+
+[dependency-groups]
+dev = ["mypy>=1.13", "ruff>=0.6"]
+
+[tool.mypy]
+strict = true                     # the closest thing to javac: every def typed, no implicit Any
+plugins = ["pydantic.mypy"]       # teach mypy about pydantic models
+files = ["src"]                   # `uv run mypy` checks src by default (the clean gate)
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP", "I"]   # pycodestyle/pyflakes, bugbear, pyupgrade, isort

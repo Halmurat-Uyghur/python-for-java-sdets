@@ -1,0 +1,17 @@
+[project]
+name = "store-ui-under-test"
+version = "0.1.0"
+description = "Reference system-under-test for Module 3 — Playwright in Python"
+requires-python = ">=3.13"
+
+[dependency-groups]
+dev = ["pytest>=9", "pytest-playwright>=0.8"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+# so `from pages.store_page import StorePage` resolves (page objects live in tests/pages/)
+pythonpath = ["tests"]
+markers = [
+    "smoke: fast critical-path checks",
+]

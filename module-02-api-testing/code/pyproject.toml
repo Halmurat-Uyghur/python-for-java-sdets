@@ -1,0 +1,22 @@
+[project]
+name = "store-api-under-test"
+version = "0.1.0"
+description = "Reference system-under-test for Module 2 — API Testing Without REST Assured"
+requires-python = ">=3.13"
+# The SUT is a tiny FastAPI app; httpx (via Starlette's TestClient) drives it in-process.
+dependencies = ["fastapi>=0.115", "httpx>=0.28"]
+
+[dependency-groups]
+dev = ["pytest>=9"]
+# schemathesis (contract/fuzz) and respx (httpx mocking) are shown via `uv run --with ...`
+# in their lessons, so the core repo stays lean and fast to resolve.
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+# src/ for the app package, tests/ so the test-owned `contracts` module imports cleanly.
+pythonpath = ["src", "tests"]
+markers = [
+    "smoke: fast critical-path checks",
+    "contract: response-schema validation",
+]

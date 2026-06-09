@@ -1,0 +1,16 @@
+pipeline {
+    agent any
+    stages {
+        stage('Test') {
+            steps {
+                sh 'mvn -B test'   // Surefire runs the parallel TestNG suite
+            }
+            post {
+                always {
+                    // Surefire writes JUnit-XML — the exact format pytest's --junitxml emits.
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+    }
+}
